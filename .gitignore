@@ -1,3 +1,21 @@
 .DS_Store
-/Python-Runner-Horos-Plugin/build
-AGENTS.md
+# Build products, the isolated test root of script/run-isolated.sh and Xcode state.
+/build/
+xcuserdata/
+*.xcuserstate
+# Per-machine overrides, such as another SDK folder.
+/Config/SDK.local.xcconfig
+
+# Auto Claude data directory
+.auto-claude/
+
+# Auto Claude generated files
+.auto-claude-security.json
+.auto-claude-status
+.claude_settings.json
+.worktrees/
+.security-key
+logs/security/
+# Built plugins are published as GitHub Release assets (script/release.sh), never committed.
+/Releases/
+*.isixplugin.zip

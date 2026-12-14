@@ -188,7 +188,7 @@ def main():
         print("\nNote: This is a demonstration script showing how to access DICOM data.", flush=True)
         print("To use this in your plugin:", flush=True)
         print("  1. Install pydicom in your virtual environment", flush=True)
-        print("  2. Modify Plugin.swift to pass DICOM file paths as arguments", flush=True)
+        print("  2. Use image.dicom_path with full DICOM copies enabled (docs/VIEWER.md)", flush=True)
         print("  3. Replace main.py with this script or similar logic", flush=True)
         sys.exit(0)
 

@@ -457,9 +457,9 @@ def main():
         print("\nNote: This is a demonstration script showing image filtering.", flush=True)
         print("To use this in your plugin:", flush=True)
         print("  1. Install pydicom, scipy, and numpy in your virtual environment", flush=True)
-        print("  2. Modify Plugin.swift to pass DICOM file paths as arguments", flush=True)
+        print("  2. Use image.dicom_path with full DICOM copies enabled (docs/VIEWER.md)", flush=True)
         print("  3. Adapt these filtering techniques for your image processing needs", flush=True)
-        print("  4. Consider saving filtered results or passing them back to OsiriX/Horos", flush=True)
+        print("  4. Consider saving filtered results or importing them into IsiX DICOM Viewer", flush=True)
         sys.exit(1)
 
     # Check if a DICOM file path was provided

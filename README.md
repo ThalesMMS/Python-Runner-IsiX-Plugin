@@ -1,207 +1,168 @@
-# Python Runner OsiriX/Horos Plugin
+# Python-Runner-IsiX-Plugin
 
-A minimal Horos/OsiriX plugin template that runs a bundled Python script from the Image Filters menu. It is meant to be a small, working starting point for collaborators who want Python inside a plugin without first learning a larger framework.
+Run Python scripts against an open 2D viewer in IsiX DICOM Viewer. Read image
+pixels, DICOM attributes and ROI measurements, then open a derived series or
+add new ROIs. The native Swift plugin uses IsiXPluginKit API 1.
 
----
+## Run a viewer script
 
-## Status
+1. Install the [signed release](https://github.com/ThalesMMS/Python-Runner-IsiX-Plugin/releases/tag/v2.1.0) from the IsiX plugin catalog or build from source below.
+2. Open a study and choose **Plugins › Image Filters › Run Python on Viewer…**.
+3. Select [examples/viewer_results.py](examples/viewer_results.py) or another trusted script.
+   Choose the current slice or all slices of the current phase. Full DICOM file
+   copies are optional. Click **Run Script**.
 
-- **Working minimal template** - Starting point for building custom plugins.
+```python
+import isix
 
-Runs `python_script/main.py`, writes `Hello world!!` to the console, and shows an in-app success alert.
-
----
-
-## First minute: what this repo gives you
-
-- **A real build target for both Horos and OsiriX** via `./build.sh horos|osirix|both`
-- **A bundled Python entrypoint** at `Python-Runner-Horos-Plugin/python_script/main.py`
-- **A concrete first-run path**: `Plugins > Image Filters > PythonRunnerHorosPlugin > Run Python Script`
-- **A known-good expected result**:
-  - console log: `Hello world!!`
-  - app alert: `Python script ran. Search the Xcode console for a 'Hello world!!' message.`
-
----
-
-## 30-second quickstart
-
-```bash
-git clone https://github.com/ThalesMMS/Python-Runner-OsiriX-Horos-Plugin.git
-cd Python-Runner-OsiriX-Horos-Plugin
-
-# Build for your platform
-./build.sh horos    # or: ./build.sh osirix
-
-# Install and sign the plugin
-unzip -o Releases/Horos/PythonRunnerHorosPlugin.osirixplugin.zip -d "$HOME/Library/Application Support/Horos/Plugins/"
-codesign --force --deep --sign - "$HOME/Library/Application Support/Horos/Plugins/PythonRunnerHorosPlugin.osirixplugin"
+image = isix.current
+print(image.dicom.get("Modality"), image.width, image.height)
+for roi in image.rois:
+    print(roi["name"], roi.get("statistics"))
 ```
 
-If you are using OsiriX, swap `horos`/`Horos` for `osirix`/`OsiriX` in the commands above.
+See the [Python API and examples](docs/VIEWER.md) for NumPy, pydicom, image
+processing, outlines and brush masks. Only run scripts you trust. They run
+with your account's permissions and can access identifiable patient data.
 
-Then:
+## Other commands
 
-1. Restart Horos/OsiriX
-2. Open any study and bring a 2D viewer window to the front
-3. Run `Plugins > Image Filters > PythonRunnerHorosPlugin > Run Python Script`
-4. Confirm you get the success alert and `Hello world!!` in the console
+Under **Plugins › Others** you can also use the following commands.
 
-**Complete.** You now have a working plugin template. Modify `python_script/main.py` to add your own functionality.
+- **Run Python Script** — runs `python_script/main.py` (bundled in the plugin)
+  as an IsiX task, off the main thread, then shows an alert with what the
+  script printed on stdout. If it fails, the alert shows its stdout and stderr
+  and exit status. Only one run at a time: choosing the command again while a
+  script runs offers to stop it.
+- **Python Runner Preferences…** — picks or creates a Python virtual
+  environment, installs packages into it from a `requirements.txt` (the
+  bundled `python_script/requirements.txt` or another file) and lists what is
+  installed. With *Auto-activate* on, scripts run with the venv's interpreter.
 
----
+Without a venv, the plugin looks for Python 3 where it is usually installed
+(`/opt/homebrew/bin`, `/usr/local/bin`, the python.org framework, then
+`/usr/bin` when developer tools are installed), not through `PATH`, which is
+minimal for an application started from the Finder. If none is found, the
+alert says to install Python from python.org or Homebrew.
 
-## Overview
-
-This plugin provides:
-
-- **Python Integration**: Execute Python scripts directly from Horos/OsiriX
-- **Dual-Platform Support**: Single codebase for both Horos and OsiriX
-- **Clean Template**: Minimal working example you can extend
-- **Simple Workflow**: Menu item → Python script → Console output → Alert
-
-### What it does
-
-- Open a study and make a 2D viewer window active before using the menu item
-- Menu item: `Plugins > Image Filters > PythonRunnerHorosPlugin > Run Python Script`
-- Action: runs `python_script/main.py` and prints to the console
-- UI: shows a success alert after the script finishes
-- No DICOM export/import, no configuration UI
-
----
+Release builds produce `Python-Runner-IsiX-Plugin.isixplugin`. Debug builds produce
+`Python-Runner-IsiX-Plugin-dev.isixplugin`. Their settings are separate.
+If upgrading from the old `PythonRunner.isixplugin` template, remove that
+plugin from IsiX and reselect your virtual environment in Preferences.
 
 ## Requirements
 
-- **macOS**: 11.0 or later
-- **Xcode**: 15 or 16+ for building the plugin
-- **Python**: Python 3 available via `python3` in PATH
-- **Apple Silicon**: Supported on M1/M2/M3 Macs
-  - Both Rosetta and native arm64 builds supported
-  - No special configuration needed
-  - Same build process for Intel and Apple Silicon
+- macOS 15 or later, Xcode 16 or later.
+- IsiX DICOM Viewer 6.0.8 or later with plugin API version 1, on Apple silicon or
+  Intel. The Mac App Store edition loads no plugins.
+- Python 3.9 or later, from python.org or Homebrew, to run scripts.
 
-### Platform-Specific Requirements
+The IsiXPluginKit SDK of IsiX DICOM Viewer 6.0.8 is in `SDK/`; nothing needs to
+be downloaded to build. A plugin built against it loads in every later IsiX
+release that supports plugin API version 1.
 
-- **For Horos**: Horos 4.0 or later recommended
-- **For OsiriX**: OsiriX MD 12.0 or later recommended
-
----
-
-## Detailed Installation
-
-### Building the Plugin
-
-#### Using the build script (recommended)
-
-The automated build script handles all configuration switching and compilation:
+## Quick start
 
 ```bash
-# Build for Horos only
-./build.sh horos
-
-# Build for OsiriX only
-./build.sh osirix
-
-# Build for both platforms
-./build.sh both
+git clone https://github.com/ThalesMMS/Python-Runner-IsiX-Plugin.git
+cd Python-Runner-IsiX-Plugin
+script/build.sh --configuration Release
 ```
 
-Built plugins are placed in:
-- `Releases/Horos/PythonRunnerHorosPlugin.osirixplugin.zip`
-- `Releases/OsiriX/PythonRunnerHorosPlugin.osirixplugin.zip`
-
-The build script automatically:
-- Switches between platform-specific Xcode configurations
-- Builds the plugin with the correct framework
-- Archives and zips the plugin for distribution
-
-#### Manual Xcode build
-
-If you prefer to build manually in Xcode:
-
-1. Open `PythonRunnerHorosPlugin.xcodeproj`
-2. Ensure the correct platform configuration is active (see `build.sh` for details)
-3. Build the project (⌘B)
-4. The plugin will be in the build output directory
-
-### Installing the Plugin
-
-#### For Horos
+Quit IsiX DICOM Viewer, install, and start it again:
 
 ```bash
-# Set the Horos plugins directory
-PLUGIN_DST="$HOME/Library/Application Support/Horos/Plugins/"
-
-# Extract the plugin
-unzip -o Releases/Horos/PythonRunnerHorosPlugin.osirixplugin.zip -d "$PLUGIN_DST"
-
-# Sign the plugin (required on Apple Silicon and modern macOS)
-codesign --force --deep --sign - "$PLUGIN_DST/PythonRunnerHorosPlugin.osirixplugin"
+script/install.py install --configuration Release
 ```
 
-#### For OsiriX
+Then choose **Plugins › Others › Run Python Script**: the alert shows
+`Hello world!!`, printed by `python_script/main.py`.
 
-```bash
-# Set the OsiriX plugins directory
-PLUGIN_DST="$HOME/Library/Application Support/OsiriX/Plugins/"
+`script/install.py` installs into `~/Library/Application Support/IsiX/Plugins/`,
+checks the bundle the way IsiX does, keeps the version it replaces and can
+`restore` or `uninstall` it. A release zip can also be unzipped into that folder.
 
-# Extract the plugin
-unzip -o Releases/OsiriX/PythonRunnerHorosPlugin.osirixplugin.zip -d "$PLUGIN_DST"
+## Changing the bundled script
 
-# Sign the plugin (required on Apple Silicon and modern macOS)
-codesign --force --deep --sign - "$PLUGIN_DST/PythonRunnerHorosPlugin.osirixplugin"
+- `python_script/` is copied into the bundle as a folder, so `main.py` can
+  import other modules placed beside it.
+- Put its dependencies in `python_script/requirements.txt` and install them
+  from Preferences into a venv.
+- Whatever `main.py` prints on stdout is the result shown; a non-zero exit
+  status is shown as a failure, with stdout and stderr.
+- The script gets no arguments, and its working directory is the
+  application's (usually `/`): read and write files by absolute path.
+
+`examples/` holds standalone scripts (DICOM metadata with pydicom, batch
+processing of a folder, image filters with numpy/scipy) to adapt; see
+[docs/EXAMPLES.md](docs/EXAMPLES.md).
+
+## Building, checking, running
+
+| Command | Does |
+| --- | --- |
+| `script/build.sh [--configuration Debug\|Release] [--arch …]` | builds `build/Products/<configuration>/<product>.isixplugin`, signs it ad hoc and checks it with `script/verify_bundle.py` |
+| `script/test.sh` | compiles and runs the checks of the code that runs without IsiX (process runner, venv manager, Python discovery and viewer exchange) |
+| `script/run-isolated.sh --app <IsiX development app>` | runs the IsiX development application with a private database and plugins folder, loading the Debug build |
+| `script/install.py install\|restore\|uninstall\|where` | installs the plugin for the current user |
+| `script/release.sh [--sign ID] [--notary-profile NAME] [--publish]` | builds the Release zip and, with `--publish`, attaches it to a GitHub Release |
+
+Built plugins are published as GitHub Release assets, never committed. A bundle
+for other Macs must be signed with a Developer ID and notarized
+(`script/release.sh --sign … --notary-profile …`): macOS refuses a downloaded
+bundle signed ad hoc.
+
+For the Run action, set `ISIX_APP` to the development application path or run
+`script/build_and_run.sh --app <development.app>`. It builds Debug and uses an isolated database.
+
+The plugin's log lines start with `[PythonRunner]` or `[VenvManager]`; with
+the application running, `log stream --predicate 'eventMessage CONTAINS "[PythonRunner]"'`
+shows them.
+
+## Repository layout
+
+```
+├── PythonRunner.xcodeproj           # one target, one scheme: PythonRunner
+├── Config/
+│   ├── PythonRunner.xcconfig        # identity, version, build settings
+│   ├── SDK.xcconfig                 # where the SDK is (ISIX_SDK_DIR)
+│   ├── Info.plist                   # IsiXPluginAPIVersion, NSPrincipalClass, capabilities
+│   └── Exports.exp                  # exports no symbol
+├── PythonRunner/
+│   ├── Sources/
+│   │   ├── PythonRunnerPlugin.swift         # entry class: commands, script run, alerts
+│   │   ├── ViewerBridge.swift               # snapshot and apply viewer results
+│   │   ├── ViewerResults.swift              # validate Python responses
+│   │   ├── ProcessRunner.swift              # runs a process, captures output, timeout and stop
+│   │   ├── PythonLocator.swift              # finds Python 3 without PATH
+│   │   ├── VenvManager.swift                # venv creation, validation, pip install and list
+│   │   ├── VenvSettings.swift               # settings in the plugin's own defaults domain
+│   │   └── PreferencesWindowController.swift
+│   └── Resources/PreferencesWindow.xib
+├── python_script/                   # main.py, isix.py, requirements.txt
+├── examples/                        # standalone example scripts
+├── SDK/                             # IsiXPluginKit SDK of IsiX 6.0.8
+├── script/                          # build, test, install, run, release
+├── tests/                           # checks run by script/test.sh
+└── docs/                            # architecture, examples, troubleshooting
 ```
 
-#### Post-Installation
-
-1. **Restart Horos/OsiriX** - The application must be restarted to load the new plugin
-2. **Verify Installation** - Check `Plugins > Plugin Manager` to confirm the plugin loaded
-3. **Check Console** - If the plugin doesn't appear, check Console.app for error messages
-
----
-
-## Using the Plugin
-
-1. Open a study and bring a 2D viewer window to the front (Image Filters are disabled without an active viewer).
-2. Choose `Run Python Script` from the plugin menu.
-3. Check the console for `Hello world!!` from `python_script/main.py`.
-4. A success alert appears inside Horos/OsiriX.
-
----
-
-## Repository Layout
-
-```
-Python-Runner-Horos-Plugin/
-├── build.sh                              # Build script for both platforms
-├── Releases/
-│   ├── Horos/                            # Horos build output
-│   └── OsiriX/                           # OsiriX build output
-└── Python-Runner-Horos-Plugin/           # Plugin sources
-    ├── Plugin.swift                      # Main plugin code
-    ├── Info.plist                        # Plugin metadata
-    ├── python_script/                    # Bundled Python entrypoint
-    │   └── main.py
-    ├── Horos.framework/                  # Horos SDK
-    ├── OsiriXAPI.framework/              # OsiriX SDK
-    └── PythonRunnerHorosPlugin.xcodeproj/
-        ├── project.pbxproj               # Active project config
-        ├── project_Horos.pbxproj         # Horos-specific config
-        └── project_OsiriX.pbxproj        # OsiriX-specific config
-```
-
----
-
-## Dual-Platform Architecture
-
-The plugin supports both Horos and OsiriX through platform-specific configuration files:
-
-- `project_Horos.pbxproj` / `project_OsiriX.pbxproj` - Xcode project configs
-- `*-Bridging-Header_Horos.h` / `*-Bridging-Header_OsiriX.h` - Swift bridging headers
-
-The `build.sh` script automatically switches between configurations before building.
-
----
+More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Rules for contributors and
+agents are in [AGENTS.md](AGENTS.md).
 
 ## License
 
-MIT. See `LICENSE`.
+Copyright © 2025–2026 Thales Matheus Mendonça Santos.
+
+Python Runner is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General
+Public License as published by the Free Software Foundation, version 3 of the License (LGPL-3.0-only). It is
+distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The notice is in [`LICENSE`](LICENSE), the text of the licence
+in [`COPYING.LESSER`](COPYING.LESSER) and the text of the GNU General Public License, which it incorporates, in
+[`COPYING`](COPYING). Revisions published before 2026-12-07 were under the GNU General Public License, version 3 or
+later, and those before 2026-11-25 under the MIT licence.
+
+The SDK in `SDK/` is part of IsiX DICOM Viewer and keeps
+its own license (LGPL 3, `SDK/COPYING.LESSER`); the plugin links the
+IsiXPluginKit inside the application and carries no copy of it.

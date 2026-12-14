@@ -262,7 +262,7 @@ def main():
         print("\nNote: This is a demonstration script showing batch processing.", flush=True)
         print("To use this in your plugin:", flush=True)
         print("  1. Install pydicom in your virtual environment", flush=True)
-        print("  2. Modify Plugin.swift to pass directory paths as arguments", flush=True)
+        print("  2. Pass the input directory on the command line", flush=True)
         print("  3. Adapt this batch processing logic for your needs", flush=True)
         sys.exit(1)
 
